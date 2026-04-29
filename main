@@ -1,0 +1,36 @@
+const USERS = {
+  "anna@firma.pl": "Anna",
+  "piotr@firma.pl": "Piotr"
+};
+
+function startStop() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const email = Session.getActiveUser().getEmail();
+
+  const sheetName = USERS[email];
+
+  if (!sheetName) {
+    throw new Error("Brak przypisanego arkusza dla: " + email);
+  }
+
+  const sheet = ss.getSheetByName(sheetName);
+  const now = new Date();
+
+  const lastRow = sheet.getLastRow();
+  const lastStatus = sheet.getRange(lastRow, 4).getValue();
+
+  // 🟢 START
+  if (lastStatus !== "STARTED") {
+    sheet.appendRow([now, "", "", "STARTED"]);
+    return;
+  }
+
+  // 🔴 STOP
+  const startTime = sheet.getRange(lastRow, 1).getValue();
+  sheet.getRange(lastRow, 2).setValue(now);
+
+  const diffHours = (now - startTime) / 1000 / 60 / 60;
+  sheet.getRange(lastRow, 3).setValue(diffHours.toFixed(2));
+
+  sheet.getRange(lastRow, 4).setValue("STOPPED");
+}
